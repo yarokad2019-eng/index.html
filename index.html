@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון רווח — עשבי תיבול</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&family=Noto+Sans+Hebrew:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f0d;
+  --surface: #111914;
+  --surface2: #16201a;
+  --surface3: #1c2b22;
+  --border: #243028;
+  --green: #4ade80;
+  --green-dim: #14291e;
+  --green-mid: #22c55e;
+  --red: #f87171;
+  --red-dim: #2d1515;
+  --yellow: #fbbf24;
+  --yellow-dim: #2a2008;
+  --blue: #60a5fa;
+  --blue-dim: #0f1e30;
+  --text: #e2ede6;
+  --text-muted: #6b8a72;
+  --text-dim: #3d5445;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans Hebrew', sans-serif;
+  min-height: 100vh;
+  direction: rtl;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(74,222,128,0.06), transparent);
+  pointer-events:none; z-index:0;
+}
+
+/* ─── LAYOUT ─── */
+.app { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:28px 20px 60px; }
+
+/* ─── NAV TABS ─── */
+.tabs {
+  display:flex; gap:4px;
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:4px;
+  margin-bottom:28px;
+  width:fit-content;
+}
+.tab {
+  padding:8px 20px;
+  border-radius:7px;
+  font-size:0.82rem;
+  font-weight:600;
+  cursor:pointer;
+  color:var(--text-muted);
+  transition: all 0.2s;
+  white-space:nowrap;
+}
+.tab.active { background:var(--surface3); color:var(--green); }
+.tab:hover:not(.active) { color:var(--text); }
+
+.panel { display:none; }
+.panel.active { display:block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ─── HEADER ─── */
+header {
+  display:flex; justify-content:space-between; align-items:flex-end;
+  margin-bottom:28px; padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.logo { font-family:'Frank Ruhl Libre',serif; font-size:2rem; font-weight:900; line-height:1; }
+.logo span { color:var(--green); }
+.subtitle { color:var(--text-muted); font-size:0.8rem; margin-top:3px; }
+.cap-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 14px; border-radius:20px;
+  font-size:0.78rem; font-weight:600;
+  background:var(--green-dim); color:var(--green);
+  transition: all 0.3s;
+}
+.cap-pill.warn { background:var(--red-dim); color:var(--red); }
+.cap-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
+
+/* ─── SETTINGS BAR ─── */
+.settings-bar {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:18px 22px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:14px; margin-bottom:28px;
+}
+.s-item label {
+  display:block; font-size:0.68rem; color:var(--text-muted);
+  margin-bottom:5px; letter-spacing:.05em; text-transform:uppercase;
+}
+.s-item input {
+  width:100%; background:var(--bg); border:1px solid var(--border);
+  border-radius:6px; color:var(--yellow);
+  font-family:'Noto Sans Hebrew',sans-serif; font-size:0.95rem; font-weight:700;
+  padding:7px 10px; text-align:right; transition:border-color .2s;
+}
+.s-item input:focus { outline:none; border-color:var(--yellow); box-shadow:0 0 0 3px rgba(251,191,36,.1); }
+
+/* ─── SECTION LABEL ─── */
+.sec { font-size:0.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); margin-bottom:14px; }
+
+/* ─── PRODUCT CARDS ─── */
+.products-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:14px; margin-bottom:32px;
+}
+.pcard {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:16px;
+  transition: border-color .2s, transform .15s;
+  animation: fadeUp .4s both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.pcard:hover { border-color:rgba(74,222,128,.3); transform:translateY(-1px); }
+.pcard.active { border-color:var(--green); background:var(--surface2); }
+
+.pcard-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.pcard-name { font-family:'Frank Ruhl Libre',serif; font-size:1.05rem; font-weight:700; }
+.pcard-price { font-size:0.75rem; color:var(--text-muted); background:var(--bg); padding:2px 8px; border-radius:20px; }
+
+.pcard-inputs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.ig label { display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:4px; }
+.ig input {
+  width:100%; background:var(--bg); border:1px solid var(--border);
+  border-radius:5px; color:var(--blue);
+  font-family:'Noto Sans Hebrew',sans-serif; font-size:0.9rem; font-weight:700;
+  padding:6px 8px; text-align:right; transition:border-color .2s;
+}
+.ig input:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(96,165,250,.1); }
+
+/* cost breakdown inside card */
+.pcard-costs {
+  border-top:1px solid var(--border); padding-top:10px;
+  font-size:0.75rem;
+}
+.cost-row { display:flex; justify-content:space-between; align-items:center; padding:2px 0; }
+.cost-label { color:var(--text-muted); }
+.cost-val { font-weight:600; font-variant-numeric:tabular-nums; }
+.cost-bar-wrap { height:3px; background:var(--border); border-radius:2px; margin:2px 0 6px; }
+.cost-bar { height:100%; border-radius:2px; transition:width .4s cubic-bezier(.4,0,.2,1); }
+
+.divider-row { border-top:1px solid var(--border); margin-top:4px; padding-top:6px; }
+.profit-row .cost-label { color:var(--text); font-weight:600; font-size:0.8rem; }
+.profit-row .cost-val { font-size:0.9rem; }
+.c-raw { background:var(--yellow); }
+.c-pkg { background:#a78bfa; }
+.c-box { background:var(--blue); }
+.c-ship { background:#fb923c; }
+
+/* ─── SUMMARY PANEL ─── */
+.summary-panel {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:24px; margin-bottom:28px;
+}
+.summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:20px; margin-bottom:20px; }
+.sstat .slabel { font-size:0.68rem; color:var(--text-muted); letter-spacing:.06em; text-transform:uppercase; margin-bottom:5px; }
+.sstat .sval { font-family:'Frank Ruhl Libre',serif; font-size:1.9rem; font-weight:900; line-height:1; }
+.sstat .sval.lg { font-size:2.3rem; }
+.sval.green { color:var(--green); }
+.sval.red { color:var(--red); }
+.sval.yellow { color:var(--yellow); }
+.sval.blue { color:var(--blue); }
+.sval.muted { color:var(--text-muted); }
+.profit-track { height:8px; background:var(--bg); border-radius:4px; overflow:hidden; margin-top:6px; }
+.profit-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--green-dim),var(--green)); transition:width .5s cubic-bezier(.4,0,.2,1); }
+
+/* ─── WATERFALL CHART ─── */
+.waterfall-wrap {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:20px 24px; margin-bottom:28px;
+}
+.chart-title { font-family:'Frank Ruhl Libre',serif; font-size:1rem; font-weight:700; margin-bottom:16px; color:var(--text-muted); }
+.waterfall { display:flex; align-items:flex-end; gap:6px; height:160px; }
+.wbar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+.wbar-label { font-size:0.62rem; color:var(--text-muted); text-align:center; line-height:1.2; white-space:nowrap; }
+.wbar-val { font-size:0.68rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.wbar {
+  width:100%; border-radius:4px 4px 0 0;
+  min-height:4px; transition:height .5s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+
+/* ─── COST STRUCTURE PIE-LIKE ─── */
+.cost-struct {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:20px 24px; margin-bottom:28px;
+}
+.cost-struct-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cs-item {
+  background:var(--bg); border-radius:8px; padding:14px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.cs-head { display:flex; justify-content:space-between; align-items:center; }
+.cs-name { font-size:0.8rem; font-weight:600; }
+.cs-amount { font-family:'Frank Ruhl Libre',serif; font-size:1.1rem; font-weight:700; }
+.cs-pct { font-size:0.72rem; color:var(--text-muted); }
+.cs-track { height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.cs-fill { height:100%; border-radius:3px; transition:width .5s cubic-bezier(.4,0,.2,1); }
+.cs-insight { font-size:0.7rem; color:var(--text-muted); border-top:1px solid var(--border); padding-top:8px; margin-top:2px; }
+
+/* ─── NEGOTIATION PANEL ─── */
+.nego-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media(max-width:700px) { .nego-grid { grid-template-columns:1fr; } }
+
+.nego-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:20px;
+}
+.nego-title { font-family:'Frank Ruhl Libre',serif; font-size:1rem; font-weight:700; margin-bottom:16px; }
+
+.slider-group { margin-bottom:16px; }
+.slider-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.slider-name { font-size:0.78rem; color:var(--text-muted); }
+.slider-val { font-size:0.85rem; font-weight:700; }
+.slider-desc { font-size:0.68rem; color:var(--text-dim); margin-bottom:5px; }
+input[type=range] {
+  -webkit-appearance:none; width:100%; height:5px;
+  background:var(--border); border-radius:3px; outline:none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:16px; height:16px;
+  border-radius:50%; background:var(--green); cursor:pointer;
+  box-shadow:0 0 0 3px var(--green-dim);
+  transition: box-shadow .2s;
+}
+input[type=range]::-webkit-slider-thumb:hover { box-shadow:0 0 0 5px rgba(74,222,128,.2); }
+
+.nego-result {
+  background:var(--green-dim); border:1px solid rgba(74,222,128,.2);
+  border-radius:8px; padding:14px; margin-top:16px;
+}
+.nego-result.negative { background:var(--red-dim); border-color:rgba(248,113,113,.2); }
+.nr-label { font-size:0.7rem; color:var(--text-muted); margin-bottom:4px; }
+.nr-delta { font-family:'Frank Ruhl Libre',serif; font-size:1.6rem; font-weight:900; }
+.nr-delta.positive { color:var(--green); }
+.nr-delta.negative { color:var(--red); }
+.nr-sub { font-size:0.75rem; color:var(--text-muted); margin-top:3px; }
+
+/* ─── BREAKDOWN TABLE ─── */
+.btable-wrap {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:20px 24px; overflow-x:auto;
+}
+table { width:100%; border-collapse:collapse; font-size:0.8rem; min-width:680px; }
+thead th {
+  text-align:right; color:var(--text-muted); font-weight:400;
+  font-size:0.68rem; letter-spacing:.05em; text-transform:uppercase;
+  padding:6px 8px 10px; border-bottom:1px solid var(--border);
+}
+thead th.num { text-align:left; }
+tbody td { padding:9px 8px; border-bottom:1px solid rgba(36,48,40,.8); vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:rgba(74,222,128,.02); }
+.td-name { font-family:'Frank Ruhl Libre',serif; font-weight:700; font-size:0.9rem; }
+.td-num { text-align:left; font-variant-numeric:tabular-nums; }
+.pill { padding:2px 10px; border-radius:10px; font-size:0.73rem; font-weight:700; }
+.pill-g { background:var(--green-dim); color:var(--green); }
+.pill-r { background:var(--red-dim); color:var(--red); }
+.pill-y { background:var(--yellow-dim); color:var(--yellow); }
+
+/* cost mini-bars in table */
+.mini-bar-wrap { display:flex; gap:2px; align-items:center; height:14px; }
+.mini-seg { height:100%; border-radius:1px; min-width:2px; }
+
+/* empty state */
+.empty-state { text-align:center; padding:32px; color:var(--text-dim); font-size:0.85rem; }
+
+/* ─── APPLY BUTTON ─── */
+.apply-btn {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  width:100%; margin-top:14px;
+  padding:10px 16px; border-radius:8px;
+  background:var(--green-dim); border:1px solid rgba(74,222,128,.25);
+  color:var(--green); font-family:'Noto Sans Hebrew',sans-serif;
+  font-size:0.82rem; font-weight:700; cursor:pointer;
+  transition: all .2s; letter-spacing:.02em;
+}
+.apply-btn:hover { background:rgba(74,222,128,.15); border-color:var(--green); transform:translateY(-1px); }
+.apply-btn:active { transform:translateY(0); }
+.apply-btn.applied {
+  background:var(--green); color:#0a0f0d;
+  animation: appliedFlash .6s ease;
+}
+@keyframes appliedFlash {
+  0%   { transform:scale(1); }
+  30%  { transform:scale(1.03); }
+  100% { transform:scale(1); }
+}
+.apply-btn svg { flex-shrink:0; }
+
+/* toast */
+#toast {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(60px);
+  background:var(--green); color:#0a0f0d;
+  padding:10px 22px; border-radius:30px;
+  font-size:0.82rem; font-weight:700;
+  opacity:0; transition: all .35s cubic-bezier(.4,0,.2,1);
+  z-index:999; pointer-events:none; white-space:nowrap;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ─── CURRENT DEFAULTS badge ─── */
+.defaults-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:0.67rem; color:var(--text-dim);
+  background:var(--bg); border:1px solid var(--border);
+  padding:2px 8px; border-radius:10px; margin-top:4px;
+}
+.defaults-badge.changed { color:var(--yellow); border-color:rgba(251,191,36,.3); }
+
+/* responsive */
+@media(max-width:600px) {
+  .products-grid { grid-template-columns:1fr; }
+  .summary-grid { grid-template-columns:repeat(2,1fr); }
+  .cost-struct-grid { grid-template-columns:1fr; }
+  .tabs { overflow-x:auto; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div>
+    <div class="logo">ירק<span>רווח</span></div>
+    <div class="subtitle">ניתוח רווחיות ועלויות — עשבי תיבול</div>
+  </div>
+  <div id="cap-pill" class="cap-pill"><span class="cap-dot"></span><span id="cap-text">0/60 ארגזים</span></div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('order')">🛒 הזמנה</div>
+  <div class="tab" onclick="switchTab('analysis')">📊 ניתוח עלויות</div>
+  <div class="tab" onclick="switchTab('nego')">🤝 סימולטור משא ומתן</div>
+</div>
+
+<!-- ══════════════ TAB: ORDER ══════════════ -->
+<div class="panel active" id="panel-order">
+
+  <div class="sec">הגדרות משלוח</div>
+  <div class="settings-bar">
+    <div class="s-item"><label>הובלה למשטח (₪)</label><input type="number" id="s-shipping" value="150" min="0" oninput="recalc()"></div>
+    <div class="s-item"><label>דמי משטח (₪)</label><input type="number" id="s-pallet" value="22" min="0" oninput="recalc()"></div>
+    <div class="s-item"><label>דמי ארגז (₪)</label><input type="number" id="s-boxfee" value="2" min="0" oninput="recalc()"></div>
+    <div class="s-item"><label>מספר משטחים</label><input type="number" id="s-pallets" value="1" min="1" oninput="recalc()"></div>
+    <div class="s-item"><label>ארגזים למשטח</label><input type="number" id="s-bpp" value="60" min="1" oninput="recalc()"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-panel">
+    <div class="summary-grid">
+      <div class="sstat"><div class="slabel">סה"כ הכנסה</div><div class="sval lg blue" id="s-rev">₪0</div></div>
+      <div class="sstat"><div class="slabel">סה"כ עלות</div><div class="sval lg yellow" id="s-cost">₪0</div></div>
+      <div class="sstat">
+        <div class="slabel">רווח נקי</div>
+        <div class="sval lg green" id="s-profit">₪0</div>
+        <div class="profit-track"><div class="profit-fill" id="s-bar" style="width:0%"></div></div>
+      </div>
+      <div class="sstat"><div class="slabel">שולי רווח</div><div class="sval lg green" id="s-margin">0%</div></div>
+      <div class="sstat"><div class="slabel">סה"כ יחידות</div><div class="sval muted" id="s-units">0</div></div>
+      <div class="sstat"><div class="slabel">רווח / יחידה</div><div class="sval green" id="s-ppu">₪0</div></div>
+    </div>
+  </div>
+
+  <div class="sec">מוצרים</div>
+  <div class="products-grid" id="products-grid"></div>
+
+  <!-- BREAKDOWN TABLE -->
+  <div class="btable-wrap">
+    <div class="chart-title">פירוט לפי מוצר</div>
+    <table>
+      <thead>
+        <tr>
+          <th>מוצר</th>
+          <th class="num">יחידות</th>
+          <th class="num">הכנסה</th>
+          <th class="num">חומ"ג</th>
+          <th class="num">אריזה</th>
+          <th class="num">ארגזים</th>
+          <th class="num">הובלה</th>
+          <th class="num">עלות כוללת</th>
+          <th class="num">רווח</th>
+          <th class="num">₪/יח'</th>
+          <th>חלוקת עלות</th>
+        </tr>
+      </thead>
+      <tbody id="btable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ TAB: ANALYSIS ══════════════ -->
+<div class="panel" id="panel-analysis">
+
+  <!-- WATERFALL -->
+  <div class="waterfall-wrap">
+    <div class="chart-title">מפל הכנסה → רווח (₪)</div>
+    <div class="waterfall" id="waterfall"></div>
+  </div>
+
+  <!-- COST STRUCTURE -->
+  <div class="cost-struct">
+    <div class="chart-title">מבנה העלויות — איפה הכסף הולך</div>
+    <div class="cost-struct-grid" id="cost-struct-grid"></div>
+  </div>
+
+  <!-- PER-PRODUCT DEEP DIVE -->
+  <div class="btable-wrap">
+    <div class="chart-title">פירוט מלא לפי מוצר — % עלות מהכנסה</div>
+    <table>
+      <thead>
+        <tr>
+          <th>מוצר</th>
+          <th class="num">הכנסה</th>
+          <th class="num">חומ"ג %</th>
+          <th class="num">אריזה %</th>
+          <th class="num">ארגז %</th>
+          <th class="num">הובלה %</th>
+          <th class="num">עלות % מהכנסה</th>
+          <th class="num">מרג' נקי</th>
+        </tr>
+      </thead>
+      <tbody id="analysis-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ TAB: NEGOTIATION ══════════════ -->
+<div class="panel" id="panel-nego">
+  <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:20px;line-height:1.6">
+    הזז את המחוונים כדי לראות מה קורה לרווח אם תצליח להוריד עלות מסוימת. זו הכלי שלך למשא ומתן — תדע בדיוק כמה שווה לך כל הנחה.
+  </p>
+
+  <div class="nego-grid">
+    <!-- RAW MATERIAL -->
+    <div class="nego-card">
+      <div class="nego-title">🌿 חומר גלם (₪/ק"ג)</div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">בזיל (כעת ₪10/ק"ג)</span><span class="slider-val" id="nv-basil">₪10</span></div>
+        <div class="slider-desc">כל ₪1 הנחה = ?</div>
+        <input type="range" id="nr-basil" min="5" max="15" step="0.5" value="10" oninput="negoRecalc()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">שאר עשבים (כעת ₪8.5/ק"ג)</span><span class="slider-val" id="nv-herbs">₪8.5</span></div>
+        <div class="slider-desc">השפעה על כלל המוצרים</div>
+        <input type="range" id="nr-herbs" min="4" max="13" step="0.5" value="8.5" oninput="negoRecalc()">
+      </div>
+      <div class="nego-result" id="nr-raw-result">
+        <div class="nr-label">שינוי ברווח</div>
+        <div class="nr-delta positive" id="nr-raw-delta">₪0</div>
+        <div class="nr-sub" id="nr-raw-sub">שנה את המחוון לראות השפעה</div>
+      </div>
+      <button class="apply-btn" onclick="applyRaw()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        אמץ מחירי חומר גלם אלו כברירת מחדל
+      </button>
+      <div class="defaults-badge" id="badge-raw">נוכחי: בזיל=₪10 | עשבים=₪8.5</div>
+    </div>
+
+    <!-- PACKAGING -->
+    <div class="nego-card">
+      <div class="nego-title">📦 עלות אריזה</div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">אריזה 50 גרם (כעת ₪0.26)</span><span class="slider-val" id="nv-pkg50">₪0.26</span></div>
+        <input type="range" id="nr-pkg50" min="0.10" max="0.50" step="0.01" value="0.26" oninput="negoRecalc()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">אריזה 100 גרם (כעת ₪0.33)</span><span class="slider-val" id="nv-pkg100">₪0.33</span></div>
+        <input type="range" id="nr-pkg100" min="0.15" max="0.60" step="0.01" value="0.33" oninput="negoRecalc()">
+      </div>
+      <div class="nego-result" id="nr-pkg-result">
+        <div class="nr-label">שינוי ברווח</div>
+        <div class="nr-delta positive" id="nr-pkg-delta">₪0</div>
+        <div class="nr-sub" id="nr-pkg-sub">שנה את המחוון לראות השפעה</div>
+      </div>
+      <button class="apply-btn" onclick="applyPkg()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        אמץ מחירי אריזה אלו כברירת מחדל
+      </button>
+      <div class="defaults-badge" id="badge-pkg">נוכחי: 50ג׳=₪0.26 | 100ג׳=₪0.33</div>
+    </div>
+
+    <!-- SHIPPING -->
+    <div class="nego-card">
+      <div class="nego-title">🚚 הובלה ולוגיסטיקה</div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">הובלה למשטח (כעת ₪150)</span><span class="slider-val" id="nv-ship">₪150</span></div>
+        <input type="range" id="nr-ship" min="50" max="300" step="10" value="150" oninput="negoRecalc()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">דמי משטח (כעת ₪22)</span><span class="slider-val" id="nv-pallet">₪22</span></div>
+        <input type="range" id="nr-pallet" min="5" max="60" step="1" value="22" oninput="negoRecalc()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">דמי ארגז (כעת ₪2)</span><span class="slider-val" id="nv-boxfee">₪2</span></div>
+        <input type="range" id="nr-boxfee" min="0" max="5" step="0.5" value="2" oninput="negoRecalc()">
+      </div>
+      <div class="nego-result" id="nr-ship-result">
+        <div class="nr-label">שינוי ברווח</div>
+        <div class="nr-delta positive" id="nr-ship-delta">₪0</div>
+        <div class="nr-sub" id="nr-ship-sub">שנה את המחוון לראות השפעה</div>
+      </div>
+      <button class="apply-btn" onclick="applyShip()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        אמץ תעריפי הובלה אלו כברירת מחדל
+      </button>
+      <div class="defaults-badge" id="badge-ship">נוכחי: הובלה=₪150 | משטח=₪22 | ארגז=₪2</div>
+    </div>
+
+    <!-- PRICE -->
+    <div class="nego-card">
+      <div class="nego-title">💰 מחיר מכירה</div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">מחיר מוצרי 50 גרם (כעת ₪2)</span><span class="slider-val" id="nv-p50">₪2.00</span></div>
+        <input type="range" id="nr-p50" min="1" max="4" step="0.25" value="2" oninput="negoRecalc()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span class="slider-name">מחיר מוצרי 100 גרם (כעת ₪3)</span><span class="slider-val" id="nv-p100">₪3.00</span></div>
+        <input type="range" id="nr-p100" min="1.5" max="6" step="0.25" value="3" oninput="negoRecalc()">
+      </div>
+      <div class="nego-result" id="nr-price-result">
+        <div class="nr-label">שינוי ברווח</div>
+        <div class="nr-delta positive" id="nr-price-delta">₪0</div>
+        <div class="nr-sub" id="nr-price-sub">שנה את המחוון לראות השפעה</div>
+      </div>
+      <button class="apply-btn" onclick="applyPrice()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        אמץ מחירי מכירה אלו כברירת מחדל
+      </button>
+      <div class="defaults-badge" id="badge-price">נוכחי: 50ג׳=₪2 | 100ג׳=₪3</div>
+    </div>
+  </div>
+
+  <!-- combined impact -->
+  <div class="nego-card" style="margin-top:20px">
+    <div class="nego-title">⚡ השפעה משולבת — כל השינויים יחד</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">
+      <div class="sstat"><div class="slabel">רווח עכשיו</div><div class="sval yellow" id="nego-base">₪0</div></div>
+      <div class="sstat"><div class="slabel">רווח עם שינויים</div><div class="sval green" id="nego-new">₪0</div></div>
+      <div class="sstat"><div class="slabel">שיפור ברווח</div><div class="sval green" id="nego-delta">₪0</div></div>
+      <div class="sstat"><div class="slabel">שיפור במרג'</div><div class="sval green" id="nego-margin-delta">0%</div></div>
+    </div>
+    <div class="profit-track" style="margin-top:12px"><div class="profit-fill" id="nego-bar" style="width:0%"></div></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<div id="toast">✓ עודכן בהצלחה!</div>
+
+<script>
+const PRODUCTS = [
+  { name:'בזיל 50',    price:2, rawPerKg:10,  uPerKg:20, pkg:0.26, defBox:20, type50:true,  basil:true  },
+  { name:'בזיל 100',   price:3, rawPerKg:10,  uPerKg:10, pkg:0.33, defBox:10, type50:false, basil:true  },
+  { name:'רוקולה 50',  price:2, rawPerKg:8.5, uPerKg:20, pkg:0.26, defBox:20, type50:true,  basil:false },
+  { name:'רוקולה 100', price:3, rawPerKg:8.5, uPerKg:10, pkg:0.33, defBox:10, type50:false, basil:false },
+  { name:'קורנית 50',  price:2, rawPerKg:8.5, uPerKg:20, pkg:0.26, defBox:20, type50:true,  basil:false },
+  { name:'אורגנו 50',  price:2, rawPerKg:8.5, uPerKg:20, pkg:0.26, defBox:20, type50:true,  basil:false },
+  { name:'מרווה 50',   price:2, rawPerKg:8.5, uPerKg:20, pkg:0.26, defBox:20, type50:true,  basil:false },
+  { name:'רוזמרין 50', price:2, rawPerKg:8.5, uPerKg:20, pkg:0.26, defBox:20, type50:true,  basil:false },
+];
+
+// STATE
+let lastCalc = [];
+
+function gv(id){ return parseFloat(document.getElementById(id).value)||0; }
+function fmt(n,dec=0){ if(n===null) return '—'; const abs=Math.abs(n); const str=abs.toLocaleString('he-IL',{minimumFractionDigits:dec,maximumFractionDigits:dec}); return (n<0?'-':'')+'₪'+str; }
+function fmtPct(n){ return (n>=0?'+':'')+n.toFixed(1)+'%'; }
+
+// ── Build product cards ──
+function buildCards(){
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = '';
+  PRODUCTS.forEach((p,i)=>{
+    const d = (i*.04).toFixed(2);
+    grid.innerHTML += `
+    <div class="pcard" id="pc-${i}" style="animation-delay:${d}s">
+      <div class="pcard-head">
+        <div class="pcard-name">${p.name}</div>
+        <div class="pcard-price">₪${p.price}/יח'</div>
+      </div>
+      <div class="pcard-inputs">
+        <div class="ig"><label>יחידות</label><input type="number" id="u-${i}" value="0" min="0" oninput="recalc()"></div>
+        <div class="ig"><label>יח' בארגז</label><input type="number" id="b-${i}" value="${p.defBox}" min="1" oninput="recalc()"></div>
+      </div>
+      <div class="pcard-costs" id="pcc-${i}">
+        <div class="cost-row"><span class="cost-label">—</span></div>
+      </div>
+    </div>`;
+  });
+}
+
+// ── Core calculation ──
+function calcAll(overrides={}){
+  const shipping = overrides.shipping ?? gv('s-shipping');
+  const palletFee = overrides.palletFee ?? gv('s-pallet');
+  const boxFee = overrides.boxFee ?? gv('s-boxfee');
+  const numPallets = gv('s-pallets');
+  const bpp = gv('s-bpp');
+  const maxBoxes = numPallets * bpp;
+  const fixedCost = (shipping + palletFee) * numPallets;
+
+  const rows = PRODUCTS.map((p,i)=>{
+    const units = gv(`u-${i}`);
+    const perBox = gv(`b-${i}`) || p.defBox;
+    const boxes = units>0 ? Math.ceil(units/perBox) : 0;
+
+    const rawPerKg = overrides.rawPerKg ? (p.basil ? overrides.basilRaw : overrides.herbsRaw) : p.rawPerKg;
+    const pkg = overrides.pkg ? (p.type50 ? overrides.pkg50 : overrides.pkg100) : p.pkg;
+    const price = overrides.price ? (p.type50 ? overrides.p50 : overrides.p100) : p.price;
+
+    const revenue = units * price;
+    const rawCost = units * (rawPerKg / p.uPerKg);
+    const pkgCost = units * pkg;
+    const boxUsage = boxes * (overrides.boxFee ?? boxFee);
+    return { p, i, units, boxes, revenue, rawCost, pkgCost, boxUsage, shipping:0, totalCost:0, profit:0, maxBoxes, fixedCost };
+  });
+
+  const totalBoxes = rows.reduce((s,r)=>s+r.boxes,0);
+  rows.forEach(r=>{
+    r.shippingShare = totalBoxes>0 ? (r.boxes/totalBoxes)*fixedCost : 0;
+    r.totalCost = r.rawCost + r.pkgCost + r.boxUsage + r.shippingShare;
+    r.profit = r.revenue - r.totalCost;
+    r.ppu = r.units>0 ? r.profit/r.units : 0;
+    r.totalBoxes = totalBoxes;
+    r.maxBoxes = maxBoxes;
+  });
+  return rows;
+}
+
+// ── Main recalc ──
+function recalc(){
+  const rows = calcAll();
+  lastCalc = rows;
+
+  let totRev=0, totCost=0, totProfit=0, totUnits=0, totBoxes=0;
+  rows.forEach(r=>{ totRev+=r.revenue; totCost+=r.totalCost; totProfit+=r.profit; totUnits+=r.units; totBoxes+=r.boxes; });
+  const maxBoxes = rows[0]?.maxBoxes||60;
+  const margin = totRev>0 ? totProfit/totRev*100 : 0;
+
+  // summary
+  document.getElementById('s-rev').textContent = fmt(totRev);
+  document.getElementById('s-cost').textContent = fmt(totCost);
+  const pe = document.getElementById('s-profit'); pe.textContent = fmt(totProfit); pe.className = `sval lg ${totProfit>=0?'green':'red'}`;
+  const me = document.getElementById('s-margin'); me.textContent = margin.toFixed(1)+'%'; me.className = `sval lg ${margin>=0?'green':'red'}`;
+  document.getElementById('s-units').textContent = totUnits.toLocaleString('he-IL');
+  const ppu = totUnits>0?totProfit/totUnits:0;
+  document.getElementById('s-ppu').textContent = fmt(ppu,2);
+  document.getElementById('s-bar').style.width = Math.max(0,Math.min(100,margin))+'%';
+
+  // capacity pill
+  const pill = document.getElementById('cap-pill');
+  pill.className = totBoxes>maxBoxes ? 'cap-pill warn' : 'cap-pill';
+  document.getElementById('cap-text').textContent = `${totBoxes}/${maxBoxes} ארגזים`;
+
+  // product cards
+  rows.forEach(r=>{
+    const card = document.getElementById(`pc-${r.i}`);
+    const pcc = document.getElementById(`pcc-${r.i}`);
+    if(r.units===0){
+      card.classList.remove('active');
+      pcc.innerHTML = `<div class="cost-row"><span class="cost-label" style="font-size:.72rem">הזן יחידות</span></div>`;
+      return;
+    }
+    card.classList.add('active');
+    const rev = r.revenue;
+    const bars = [
+      {name:'חומ"ג', val:r.rawCost, pct:rev>0?r.rawCost/rev*100:0, color:'#fbbf24'},
+      {name:'אריזה', val:r.pkgCost, pct:rev>0?r.pkgCost/rev*100:0, color:'#a78bfa'},
+      {name:'ארגזים', val:r.boxUsage, pct:rev>0?r.boxUsage/rev*100:0, color:'#60a5fa'},
+      {name:'הובלה', val:r.shippingShare, pct:rev>0?r.shippingShare/rev*100:0, color:'#fb923c'},
+    ];
+    const profitPct = rev>0 ? r.profit/rev*100 : 0;
+    pcc.innerHTML = bars.map(b=>`
+      <div class="cost-row">
+        <span class="cost-label">${b.name}</span>
+        <span class="cost-val" style="color:${b.color}">${fmt(b.val,1)} <span style="color:var(--text-dim)">${b.pct.toFixed(0)}%</span></span>
+      </div>
+      <div class="cost-bar-wrap"><div class="cost-bar" style="width:${Math.min(100,b.pct)}%;background:${b.color}20;border:none;height:3px"><div style="width:100%;height:100%;background:${b.color};border-radius:2px"></div></div></div>
+    `).join('') + `
+      <div class="cost-row divider-row profit-row">
+        <span class="cost-label">רווח</span>
+        <span class="cost-val ${r.profit>=0?'':''}">
+          <span style="color:${r.profit>=0?'var(--green)':'var(--red)'}">${fmt(r.profit,1)}</span>
+          <span style="color:var(--text-dim);font-size:.7rem">${profitPct.toFixed(0)}%</span>
+        </span>
+      </div>`;
+  });
+
+  // breakdown table
+  updateBreakdown(rows);
+  // analysis (only if visible)
+  updateAnalysis(rows);
+  // nego base
+  updateNegoBase(rows);
+}
+
+function updateBreakdown(rows){
+  const active = rows.filter(r=>r.units>0);
+  const tbody = document.getElementById('btable');
+  if(!active.length){
+    tbody.innerHTML = `<tr><td colspan="11" class="empty-state">הזן יחידות כדי לראות פירוט</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = active.map(r=>{
+    const maxSeg = Math.max(r.rawCost,r.pkgCost,r.boxUsage,r.shippingShare,1);
+    const seg = (v,c)=>`<div class="mini-seg" style="width:${Math.max(4,v/maxSeg*60)}px;background:${c}"></div>`;
+    return `<tr>
+      <td class="td-name">${r.p.name}</td>
+      <td class="td-num">${r.units}</td>
+      <td class="td-num" style="color:var(--blue)">${fmt(r.revenue)}</td>
+      <td class="td-num" style="color:#fbbf24">${fmt(r.rawCost,1)}</td>
+      <td class="td-num" style="color:#a78bfa">${fmt(r.pkgCost,1)}</td>
+      <td class="td-num" style="color:#60a5fa">${fmt(r.boxUsage,1)}</td>
+      <td class="td-num" style="color:#fb923c">${fmt(r.shippingShare,1)}</td>
+      <td class="td-num"><span class="pill pill-y">${fmt(r.totalCost,1)}</span></td>
+      <td class="td-num"><span class="pill ${r.profit>=0?'pill-g':'pill-r'}">${fmt(r.profit,1)}</span></td>
+      <td class="td-num" style="color:var(--text-muted)">${fmt(r.ppu,2)}</td>
+      <td><div class="mini-bar-wrap">${seg(r.rawCost,'#fbbf24')}${seg(r.pkgCost,'#a78bfa')}${seg(r.boxUsage,'#60a5fa')}${seg(r.shippingShare,'#fb923c')}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateAnalysis(rows){
+  const active = rows.filter(r=>r.units>0);
+  let totRev=0,totRaw=0,totPkg=0,totBox=0,totShip=0,totProfit=0;
+  active.forEach(r=>{ totRev+=r.revenue; totRaw+=r.rawCost; totPkg+=r.pkgCost; totBox+=r.boxUsage; totShip+=r.shippingShare; totProfit+=r.profit; });
+  const totCost = totRaw+totPkg+totBox+totShip;
+
+  // waterfall
+  const wf = document.getElementById('waterfall');
+  if(!active.length){ wf.innerHTML='<div class="empty-state" style="width:100%">הזן יחידות בטאב ההזמנה תחילה</div>'; }
+  else {
+    const items = [
+      {label:'הכנסה', val:totRev, color:'#60a5fa', base:0},
+      {label:'חומ"ג', val:-totRaw, color:'#fbbf24', base:null},
+      {label:'אריזה', val:-totPkg, color:'#a78bfa', base:null},
+      {label:'ארגזים', val:-totBox, color:'#60a5fa', base:null},
+      {label:'הובלה', val:-totShip, color:'#fb923c', base:null},
+      {label:'רווח', val:totProfit, color:totProfit>=0?'#4ade80':'#f87171', base:0},
+    ];
+    const maxH = Math.max(...items.map(i=>Math.abs(i.val)));
+    let running = totRev;
+    wf.innerHTML = items.map((item,idx)=>{
+      const h = maxH>0 ? Math.abs(item.val)/maxH*120 : 4;
+      const isStart = idx===0; const isEnd = idx===items.length-1;
+      let color = item.color;
+      const label = item.val>=0 ? `<span style="color:${color}">${fmt(item.val)}</span>` : `<span style="color:${color}">${fmt(item.val)}</span>`;
+      return `<div class="wbar-wrap">
+        <div class="wbar-val">${label}</div>
+        <div class="wbar" style="height:${h}px;background:${color}30;border:1px solid ${color};border-radius:4px 4px 0 0"></div>
+        <div class="wbar-label">${item.label}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // cost structure
+  const cs = document.getElementById('cost-struct-grid');
+  if(!active.length){ cs.innerHTML=''; return; }
+  const costItems = [
+    { name:'חומר גלם', val:totRaw, color:'#fbbf24', pct:totCost>0?totRaw/totCost*100:0,
+      insight: `${(totRaw/totRev*100).toFixed(1)}% מההכנסה. זו בדרך כלל עלות הניתנת למשא ומתן עם הספק.` },
+    { name:'אריזה', val:totPkg, color:'#a78bfa', pct:totCost>0?totPkg/totCost*100:0,
+      insight: `${(totPkg/totRev*100).toFixed(1)}% מההכנסה. הנחה על כמות גדולה יכולה לעזור.` },
+    { name:'ארגזים ולוגיסטיקה', val:totBox+totShip, color:'#fb923c', pct:totCost>0?(totBox+totShip)/totCost*100:0,
+      insight: `${((totBox+totShip)/totRev*100).toFixed(1)}% מההכנסה. אופטימיזציה של כמות הארגזים מורידה עלות.` },
+    { name:'רווח נקי', val:totProfit, color:totProfit>=0?'#4ade80':'#f87171', pct:totRev>0?totProfit/totRev*100:0,
+      insight: `${(totProfit/totRev*100).toFixed(1)}% שולי רווח. יעד ענפי טיפוסי: 20-30%.` },
+  ];
+  const maxVal = Math.max(...costItems.map(c=>Math.abs(c.val)));
+  cs.innerHTML = costItems.map(c=>`
+    <div class="cs-item">
+      <div class="cs-head">
+        <div class="cs-name" style="color:${c.color}">${c.name}</div>
+        <div class="cs-amount" style="color:${c.color}">${fmt(c.val,0)}</div>
+      </div>
+      <div class="cs-pct">${c.pct.toFixed(1)}% מסך העלויות</div>
+      <div class="cs-track"><div class="cs-fill" style="width:${Math.min(100,Math.abs(c.pct))}%;background:${c.color}"></div></div>
+      <div class="cs-insight">${c.insight}</div>
+    </div>`).join('');
+
+  // analysis table
+  const at = document.getElementById('analysis-table');
+  at.innerHTML = active.map(r=>{
+    const rev = r.revenue||1;
+    const cp = v=>(v/rev*100).toFixed(1)+'%';
+    const margin = (r.profit/rev*100);
+    return `<tr>
+      <td class="td-name">${r.p.name}</td>
+      <td class="td-num" style="color:var(--blue)">${fmt(r.revenue)}</td>
+      <td class="td-num" style="color:#fbbf24">${cp(r.rawCost)}</td>
+      <td class="td-num" style="color:#a78bfa">${cp(r.pkgCost)}</td>
+      <td class="td-num" style="color:#60a5fa">${cp(r.boxUsage)}</td>
+      <td class="td-num" style="color:#fb923c">${cp(r.shippingShare)}</td>
+      <td class="td-num"><span class="pill pill-y">${cp(r.totalCost)}</span></td>
+      <td class="td-num"><span class="pill ${margin>=0?'pill-g':'pill-r'}">${margin.toFixed(1)}%</span></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" class="empty-state">הזן יחידות בטאב ההזמנה</td></tr>`;
+}
+
+let baseProfit = 0;
+function updateNegoBase(rows){
+  baseProfit = rows.reduce((s,r)=>s+r.profit,0);
+  document.getElementById('nego-base').textContent = fmt(baseProfit);
+  negoRecalc();
+}
+
+function negoRecalc(){
+  // read sliders
+  const basilRaw = gv('nr-basil');
+  const herbsRaw = gv('nr-herbs');
+  const pkg50 = gv('nr-pkg50');
+  const pkg100 = gv('nr-pkg100');
+  const ship = gv('nr-ship');
+  const palletFee = gv('nr-pallet');
+  const boxFee2 = gv('nr-boxfee');
+  const p50 = gv('nr-p50');
+  const p100 = gv('nr-p100');
+
+  // update labels
+  document.getElementById('nv-basil').textContent = '₪'+basilRaw;
+  document.getElementById('nv-herbs').textContent = '₪'+herbsRaw;
+  document.getElementById('nv-pkg50').textContent = '₪'+pkg50.toFixed(2);
+  document.getElementById('nv-pkg100').textContent = '₪'+pkg100.toFixed(2);
+  document.getElementById('nv-ship').textContent = '₪'+ship;
+  document.getElementById('nv-pallet').textContent = '₪'+palletFee;
+  document.getElementById('nv-boxfee').textContent = '₪'+boxFee2;
+  document.getElementById('nv-p50').textContent = '₪'+p50.toFixed(2);
+  document.getElementById('nv-p100').textContent = '₪'+p100.toFixed(2);
+
+  // calc raw impact
+  const rawRows = calcAll({ basilRaw, herbsRaw, rawPerKg:true });
+  const rawProfit = rawRows.reduce((s,r)=>s+r.profit,0);
+  const rawDelta = rawProfit - baseProfit;
+  setNegoResult('nr-raw', rawDelta, rawProfit);
+
+  // calc pkg impact
+  const pkgRows = calcAll({ pkg:true, pkg50, pkg100 });
+  const pkgProfit = pkgRows.reduce((s,r)=>s+r.profit,0);
+  setNegoResult('nr-pkg', pkgProfit-baseProfit, pkgProfit);
+
+  // calc shipping impact
+  const shipRows = calcAll({ shipping:ship, palletFee, boxFee:boxFee2 });
+  const shipProfit = shipRows.reduce((s,r)=>s+r.profit,0);
+  setNegoResult('nr-ship', shipProfit-baseProfit, shipProfit);
+
+  // calc price impact
+  const priceRows = calcAll({ price:true, p50, p100 });
+  const priceProfit = priceRows.reduce((s,r)=>s+r.profit,0);
+  setNegoResult('nr-price', priceProfit-baseProfit, priceProfit);
+
+  // combined
+  const allRows = calcAll({ basilRaw, herbsRaw, rawPerKg:true, pkg:true, pkg50, pkg100, shipping:ship, palletFee, boxFee:boxFee2, price:true, p50, p100 });
+  const allProfit = allRows.reduce((s,r)=>s+r.profit,0);
+  const allDelta = allProfit - baseProfit;
+  const allRev = allRows.reduce((s,r)=>s+r.revenue,0);
+  const basRev = lastCalc.reduce((s,r)=>s+r.revenue,0);
+  const newMargin = allRev>0?allProfit/allRev*100:0;
+  const baseMargin = basRev>0?baseProfit/basRev*100:0;
+
+  document.getElementById('nego-new').textContent = fmt(allProfit);
+  document.getElementById('nego-new').className = `sval ${allProfit>=0?'green':'red'}`;
+  document.getElementById('nego-delta').textContent = (allDelta>=0?'+':'')+fmt(allDelta);
+  document.getElementById('nego-delta').className = `sval ${allDelta>=0?'green':'red'}`;
+  document.getElementById('nego-margin-delta').textContent = fmtPct(newMargin-baseMargin);
+  document.getElementById('nego-margin-delta').className = `sval ${newMargin>=baseMargin?'green':'red'}`;
+  document.getElementById('nego-bar').style.width = Math.max(0,Math.min(100,newMargin))+'%';
+}
+
+function setNegoResult(id, delta, newProfit){
+  const el = document.getElementById(id+'-result');
+  const de = document.getElementById(id+'-delta');
+  const se = document.getElementById(id+'-sub');
+  el.className = `nego-result ${delta<0?'negative':''}`;
+  de.textContent = (delta>=0?'+':'')+fmt(delta,1);
+  de.className = `nr-delta ${delta>=0?'positive':'negative'}`;
+  se.textContent = `רווח חדש: ${fmt(newProfit,1)}`;
+}
+
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if(name==='analysis') updateAnalysis(lastCalc);
+  if(name==='nego') updateNegoBase(lastCalc);
+}
+
+// ── APPLY FUNCTIONS ──
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function flashBtn(btn){
+  btn.classList.add('applied');
+  setTimeout(()=>btn.classList.remove('applied'), 800);
+}
+
+function applyRaw(){
+  const basilRaw = gv('nr-basil');
+  const herbsRaw = gv('nr-herbs');
+  PRODUCTS.forEach(p => {
+    if(p.basil) p.rawPerKg = basilRaw;
+    else p.rawPerKg = herbsRaw;
+  });
+  // update slider labels to show new "current"
+  document.getElementById('nv-basil').textContent = '₪'+basilRaw;
+  document.getElementById('nv-herbs').textContent = '₪'+herbsRaw;
+  const badge = document.getElementById('badge-raw');
+  badge.textContent = `נוכחי: בזיל=₪${basilRaw} | עשבים=₪${herbsRaw}`;
+  badge.className = 'defaults-badge';
+  // update slider description headings
+  document.querySelector('#nr-basil').closest('.slider-group').querySelector('.slider-name').textContent = `בזיל (כעת ₪${basilRaw}/ק"ג)`;
+  document.querySelector('#nr-herbs').closest('.slider-group').querySelector('.slider-name').textContent = `שאר עשבים (כעת ₪${herbsRaw}/ק"ג)`;
+  flashBtn(event.currentTarget);
+  baseProfit = calcAll().reduce((s,r)=>s+r.profit,0);
+  recalc();
+  showToast(`✓ עלות חומר גלם עודכנה — בזיל ₪${basilRaw}, עשבים ₪${herbsRaw}`);
+}
+
+function applyPkg(){
+  const pkg50 = gv('nr-pkg50');
+  const pkg100 = gv('nr-pkg100');
+  PRODUCTS.forEach(p => {
+    p.pkg = p.type50 ? pkg50 : pkg100;
+  });
+  const badge = document.getElementById('badge-pkg');
+  badge.textContent = `נוכחי: 50ג׳=₪${pkg50.toFixed(2)} | 100ג׳=₪${pkg100.toFixed(2)}`;
+  badge.className = 'defaults-badge';
+  document.querySelector('#nr-pkg50').closest('.slider-group').querySelector('.slider-name').textContent = `אריזה 50 גרם (כעת ₪${pkg50.toFixed(2)})`;
+  document.querySelector('#nr-pkg100').closest('.slider-group').querySelector('.slider-name').textContent = `אריזה 100 גרם (כעת ₪${pkg100.toFixed(2)})`;
+  flashBtn(event.currentTarget);
+  recalc();
+  showToast(`✓ עלות אריזה עודכנה — 50ג׳ ₪${pkg50.toFixed(2)}, 100ג׳ ₪${pkg100.toFixed(2)}`);
+}
+
+function applyShip(){
+  const ship = gv('nr-ship');
+  const palletFee = gv('nr-pallet');
+  const boxFee2 = gv('nr-boxfee');
+  document.getElementById('s-shipping').value = ship;
+  document.getElementById('s-pallet').value = palletFee;
+  document.getElementById('s-boxfee').value = boxFee2;
+  const badge = document.getElementById('badge-ship');
+  badge.textContent = `נוכחי: הובלה=₪${ship} | משטח=₪${palletFee} | ארגז=₪${boxFee2}`;
+  badge.className = 'defaults-badge';
+  document.querySelector('#nr-ship').closest('.slider-group').querySelector('.slider-name').textContent = `הובלה למשטח (כעת ₪${ship})`;
+  document.querySelector('#nr-pallet').closest('.slider-group').querySelector('.slider-name').textContent = `דמי משטח (כעת ₪${palletFee})`;
+  document.querySelector('#nr-boxfee').closest('.slider-group').querySelector('.slider-name').textContent = `דמי ארגז (כעת ₪${boxFee2})`;
+  flashBtn(event.currentTarget);
+  recalc();
+  showToast(`✓ תעריפי הובלה עודכנו — הובלה ₪${ship}, משטח ₪${palletFee}, ארגז ₪${boxFee2}`);
+}
+
+function applyPrice(){
+  const p50 = gv('nr-p50');
+  const p100 = gv('nr-p100');
+  PRODUCTS.forEach(p => {
+    p.price = p.type50 ? p50 : p100;
+  });
+  const badge = document.getElementById('badge-price');
+  badge.textContent = `נוכחי: 50ג׳=₪${p50.toFixed(2)} | 100ג׳=₪${p100.toFixed(2)}`;
+  badge.className = 'defaults-badge';
+  document.querySelector('#nr-p50').closest('.slider-group').querySelector('.slider-name').textContent = `מחיר מוצרי 50 גרם (כעת ₪${p50.toFixed(2)})`;
+  document.querySelector('#nr-p100').closest('.slider-group').querySelector('.slider-name').textContent = `מחיר מוצרי 100 גרם (כעת ₪${p100.toFixed(2)})`;
+  // rebuild cards to reflect new prices shown
+  buildCards();
+  flashBtn(event.currentTarget);
+  recalc();
+  showToast(`✓ מחירי מכירה עודכנו — 50ג׳ ₪${p50.toFixed(2)}, 100ג׳ ₪${p100.toFixed(2)}`);
+}
+
+// also update badge color live when slider moves from default
+function checkBadgeChanged(){
+  const b1 = document.getElementById('badge-raw');
+  const basilDefault = PRODUCTS.find(p=>p.basil)?.rawPerKg;
+  if(parseFloat(gv('nr-basil')) !== basilDefault || parseFloat(gv('nr-herbs')) !== PRODUCTS.find(p=>!p.basil)?.rawPerKg)
+    b1.className='defaults-badge changed'; else b1.className='defaults-badge';
+
+  const b2 = document.getElementById('badge-pkg');
+  if(parseFloat(gv('nr-pkg50')) !== PRODUCTS.find(p=>p.type50)?.pkg || parseFloat(gv('nr-pkg100')) !== PRODUCTS.find(p=>!p.type50)?.pkg)
+    b2.className='defaults-badge changed'; else b2.className='defaults-badge';
+
+  const b3 = document.getElementById('badge-ship');
+  if(parseFloat(gv('nr-ship')) !== parseFloat(document.getElementById('s-shipping').value) ||
+     parseFloat(gv('nr-pallet')) !== parseFloat(document.getElementById('s-pallet').value) ||
+     parseFloat(gv('nr-boxfee')) !== parseFloat(document.getElementById('s-boxfee').value))
+    b3.className='defaults-badge changed'; else b3.className='defaults-badge';
+
+  const b4 = document.getElementById('badge-price');
+  if(parseFloat(gv('nr-p50')) !== PRODUCTS.find(p=>p.type50)?.price || parseFloat(gv('nr-p100')) !== PRODUCTS.find(p=>!p.type50)?.price)
+    b4.className='defaults-badge changed'; else b4.className='defaults-badge';
+}
+
+// patch negoRecalc to also call checkBadgeChanged
+const _origNegoRecalc = negoRecalc;
+
+// override slider inputs to also check badges
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('[id^="nr-"]').forEach(el=>{
+    if(el.tagName==='INPUT' && el.type!=='button'){
+      const orig = el.getAttribute('oninput')||'';
+      el.setAttribute('oninput', orig + '; checkBadgeChanged();');
+    }
+  });
+});
+
+// init
+buildCards();
+recalc();
+// wire badge checks to sliders after DOM ready
+setTimeout(()=>{
+  ['nr-basil','nr-herbs','nr-pkg50','nr-pkg100','nr-ship','nr-pallet','nr-boxfee','nr-p50','nr-p100'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', checkBadgeChanged);
+  });
+},0);
+</script>
+</body>
+</html>
